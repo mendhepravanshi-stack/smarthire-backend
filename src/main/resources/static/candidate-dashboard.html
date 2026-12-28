@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Dashboard - SmartHire</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+        }
+
+        nav {
+            background: #1e3a8a;
+            color: white;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav h2 {
+            margin: 0;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            padding: 40px;
+        }
+
+        .welcome {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            color: #1d4ed8;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            color: #1d4ed8;
+        }
+
+        button {
+            background: #1d4ed8;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h2>SmartHire</h2>
+
+        <div>
+            <a href="candidate-dashboard.html">Dashboard</a>
+            <a href="login.html">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div class="welcome">
+            <h1>Welcome, Candidate!</h1>
+            <p>Find your dream job with SmartHire.</p>
+        </div>
+
+        <div class="welcome">
+                <h2>Search Your Dream Job</h2>
+
+            <input
+                type="text"
+                id="jobSearch"
+                placeholder="Enter job title or skills..."
+                style="padding:12px; width:70%; border:1px solid #cbd5e1; border-radius:5px;"
+    >
+
+            <button onclick="searchJobs()">Search</button>
+        </div>
+
+        <div id="jobResults" class="cards"></div>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Browse Jobs</h3>
+                <p>Explore available job opportunities.</p>
+                <button>View Jobs</button>
+            </div>
+
+            <div class="card">
+                <h3>My Applications</h3>
+                <p>Track your job applications.</p>
+                <button>View Applications</button>
+            </div>
+
+            
+
+            <div class="card">
+                <h3>My Profile</h3>
+                <p>Manage your personal information.</p>
+                <button>Edit Profile</button>
+            </div>
+
+        </div>
+
+    </div>
+
+
+<script>
+async function searchJobs() {
+
+    const title = document.getElementById("jobSearch").value;
+
+    if (title.trim() === "") {
+        alert("Please enter a job title!");
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            "/api/jobs/search?title=" + encodeURIComponent(title)
+        );
+
+        const jobs = await response.json();
+
+        const result = document.getElementById("jobResults");
+
+        result.innerHTML = "";
+
+        if (jobs.length === 0) {
+            result.innerHTML = "<p>No jobs found!</p>";
+            return;
+        }
+
+        jobs.forEach(job => {
+            result.innerHTML += `
+                <div class="card">
+                    <h3>${job.title}</h3>
+                    <p>Company: ${job.company}</p>
+                    <p>Location: ${job.location}</p>
+                    <p>Job Type: ${job.jobType}</p>
+                    <p>Skills: ${job.requiredSkills}</p>
+                    <p>Salary: ${job.salary ?? "Not specified"}</p>
+
+                    <button onclick="applyForJob(${job.id})">Apply Now</button>
+                </div>
+            `;
+        });
+
+    } catch (error) {
+        alert("Unable to search jobs!");
+    }
+}
+async function applyForJob(jobId) {
+
+    const userId = 1;
+
+    try {
+        const response = await fetch(
+            `/api/applications/apply?userId=${userId}&jobId=${jobId}`,
+            {
+                method: "POST"
+            }
+        );
+
+        if (response.ok) {
+            alert("Job application submitted successfully!");
+        } else {
+            alert("Unable to apply for this job!");
+        }
+
+    } catch (error) {
+        alert("Something went wrong!");
+    }
+}
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Job - SmartHire</title>
+</head>
+<body>
+
+    <h2>Add New Job</h2>
+
+    <form id="jobForm">
+
+        <label>Job Title</label><br>
+        <input type="text" id="title" required><br><br>
+
+        <label>Company</label><br>
+        <input type="text" id="company" required><br><br>
+
+        <label>Location</label><br>
+        <input type="text" id="location" required><br><br>
+
+        <label>Job Type</label><br>
+        <input type="text" id="jobType" placeholder="Full-time" required><br><br>
+
+        <label>Description</label><br>
+        <textarea id="description" required></textarea><br><br>
+
+        <label>Required Skills</label><br>
+        <input type="text" id="requiredSkills" placeholder="Java, SQL" required><br><br>
+
+        <label>Salary</label><br>
+        <input type="number" id="salary"><br><br>
+
+        <button type="submit">Add Job</button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <script>
+        document.getElementById("jobForm").addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const job = {
+                title: document.getElementById("title").value,
+                company: document.getElementById("company").value,
+                location: document.getElementById("location").value,
+                jobType: document.getElementById("jobType").value,
+                description: document.getElementById("description").value,
+                requiredSkills: document.getElementById("requiredSkills").value,
+                salary: Number(document.getElementById("salary").value)
+            };
+
+            const response = await fetch("/api/jobs", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(job)
+            });
+
+            const message = document.getElementById("message");
+
+            if (response.ok) {
+                message.textContent = "Job added successfully!";
+                message.style.color = "green";
+                document.getElementById("jobForm").reset();
+            } else {
+                message.textContent = "Unable to add job!";
+                message.style.color = "red";
+            }
+        });
+    </script>
+
+</body>
+</html>
