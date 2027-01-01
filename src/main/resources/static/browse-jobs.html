@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Browse Jobs - SmartHire</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+        }
+
+        nav {
+            background: #14213d;
+            color: white;
+            padding: 15px 30px;
+        }
+
+        .container {
+            padding: 25px;
+        }
+
+        .jobs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        button {
+            background: #14213d;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #263f70;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>SmartHire</h2>
+</nav>
+
+<div class="container">
+
+    <h2>Browse All Jobs</h2>
+
+    <div id="jobResults" class="jobs">
+        Loading jobs...
+    </div>
+
+    <br>
+
+    <button onclick="window.location.href='candidate-dashboard.html'">
+        Back to Dashboard
+    </button>
+
+</div>
+
+<script>
+
+async function loadJobs() {
+
+    try {
+        const response = await fetch("/api/jobs");
+
+        if (!response.ok) {
+            throw new Error("Unable to load jobs");
+        }
+
+        const jobs = await response.json();
+
+        const result = document.getElementById("jobResults");
+
+        result.innerHTML = "";
+
+        if (jobs.length === 0) {
+            result.innerHTML = "<p>No jobs available!</p>";
+            return;
+        }
+
+        jobs.forEach(job => {
+
+            result.innerHTML += `
+                <div class="card">
+                    <h3>${job.title}</h3>
+
+                    <p><b>Company:</b> ${job.company}</p>
+
+                    <p><b>Location:</b> ${job.location}</p>
+
+                    <p><b>Job Type:</b> ${job.jobType}</p>
+
+                    <p><b>Skills:</b> ${job.requiredSkills}</p>
+
+                    <p><b>Salary:</b> ${job.salary ?? "Not specified"}</p>
+
+                    <p><b>Description:</b> ${job.description}</p>
+
+                    <button onclick="applyForJob(${job.id})">
+                        Apply Now
+                    </button>
+                </div>
+            `;
+
+        });
+
+    } catch (error) {
+        document.getElementById("jobResults").innerText =
+            "Unable to load jobs!";
+    }
+}
+
+
+async function applyForJob(jobId) {
+
+    try {
+        const response = await fetch(
+            `/api/applications/apply?jobId=${jobId}`,
+            {
+                method: "POST"
+            }
+        );
+
+        if (response.ok) {
+            alert("Job application submitted successfully!");
+        } else {
+            const errorMessage = await response.text();
+            alert(errorMessage);
+        }
+
+    } catch (error) {
+        console.log(error);
+        alert("Something went wrong!");
+    }
+}
+
+loadJobs();
+
+</script>
+
+</body>
+</html>

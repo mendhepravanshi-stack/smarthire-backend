@@ -7,72 +7,106 @@
     <title>Login - SmartHire</title>
 
     <style>
-        * {
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
+       
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
 
-        body {
-            margin: 0;
-            background: #f1f5f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #dbeafe, #eff6ff, #e0e7ff);
+}
 
-        .login-box {
-            background: white;
-            width: 380px;
-            padding: 35px;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-        }
+.login-box {
+    background: white;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(30, 58, 138, 0.12);
+}
 
-        h2 {
-            text-align: center;
-            color: #1d4ed8;
-        }
+h2 {
+    text-align: center;
+    color: #1e3a8a;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
 
-        p {
-            text-align: center;
-            color: #64748b;
-        }
+p {
+    text-align: center;
+    color: #64748b;
+    line-height: 1.5;
+}
 
-        label {
-            display: block;
-            margin-top: 18px;
-            font-weight: bold;
-        }
+label {
+    display: block;
+    margin-top: 20px;
+    font-weight: bold;
+    color: #334155;
+}
 
-        input {
-            width: 100%;
-            padding: 12px;
-            margin-top: 7px;
-            border: 1px solid #cbd5e1;
-            border-radius: 5px;
-        }
+input {
+    width: 100%;
+    padding: 13px;
+    margin-top: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+    outline: none;
+}
 
-        button {
-            width: 100%;
-            padding: 13px;
-            margin-top: 25px;
-            background: #1d4ed8;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
+input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
 
-        .register-link {
-            text-align: center;
-            margin-top: 20px;
-        }
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 25px;
+    background: #1d4ed8;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
 
-        a {
-            color: #1d4ed8;
-            text-decoration: none;
-        }
+button:hover {
+    background: #1e40af;
+}
+
+.register-link {
+    text-align: center;
+    margin-top: 22px;
+    color: #64748b;
+}
+
+a {
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .login-box {
+        padding: 28px 22px;
+    }
+}
+
     </style>
 </head>
 
@@ -127,6 +161,21 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
         if (response.ok) {
             message.textContent = "Login successful!";
             message.style.color = "green";
+
+            if (result.role.toLowerCase() === "candidate") {
+                window.location.href = "candidate-dashboard.html";
+
+            } else if (result.role.toLowerCase() === "recruiter") {
+                window.location.href = "recruiter-dashboard.html";
+
+            } else if (result.role.toLowerCase() === "admin") {
+                window.location.href = "admin-dashboard.html";
+
+            } else {
+                message.textContent = "Invalid user role!";
+                message.style.color = "red";
+            }
+
         } else {
             message.textContent = result.message || "Login failed!";
             message.style.color = "red";
@@ -139,6 +188,6 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
 });
 </script>
 
-
 </body>
+
 </html>

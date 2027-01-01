@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post a Job - SmartHire</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+        }
+
+        nav {
+            background: #1e3a8a;
+            color: white;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #1d4ed8;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        h2 {
+            color: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2 style="color:white;">SmartHire</h2>
+    <a href="recruiter-dashboard.html">Back to Dashboard</a>
+</nav>
+
+<div class="container">
+
+    <h2>Post a New Job</h2>
+    <p>Enter the job details below.</p>
+
+    <form id="jobForm">
+
+        <input type="text" id="title" placeholder="Job Title" required>
+
+        <input type="text" id="company" placeholder="Company Name" required>
+
+        <input type="text" id="location" placeholder="Location" required>
+
+        <input type="text" id="jobType" placeholder="Job Type" required>
+
+        <textarea id="description" placeholder="Job Description" required></textarea>
+
+        <input type="text" id="requiredSkills" placeholder="Required Skills" required>
+
+        <input type="number" id="salary" placeholder="Salary" min="0">
+
+        <button type="submit">Submit Job</button>
+
+    </form>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+document.getElementById("jobForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const job = {
+        title: document.getElementById("title").value,
+        company: document.getElementById("company").value,
+        location: document.getElementById("location").value,
+        jobType: document.getElementById("jobType").value,
+        description: document.getElementById("description").value,
+        requiredSkills: document.getElementById("requiredSkills").value,
+        salary: document.getElementById("salary").value
+            ? Number(document.getElementById("salary").value)
+            : null
+    };
+
+    try {
+        const response = await fetch("/api/jobs", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(job)
+        });
+
+        const message = document.getElementById("message");
+
+        if (response.ok) {
+            message.innerText = "Job posted successfully!";
+            message.style.color = "green";
+            document.getElementById("jobForm").reset();
+        } else {
+            message.innerText = "Unable to post job!";
+            message.style.color = "red";
+        }
+
+    } catch (error) {
+        document.getElementById("message").innerText =
+            "Something went wrong!";
+    }
+});
+</script>
+
+</body>
+</html>

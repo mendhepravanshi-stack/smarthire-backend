@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Profile - SmartHire</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+        }
+
+        nav {
+            background: #1e3a8a;
+            color: white;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav h2 {
+            margin: 0;
+            color: white;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: #1d4ed8;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #1d4ed8;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>SmartHire</h2>
+    <a href="candidate-dashboard.html">Back to Dashboard</a>
+</nav>
+
+<div class="container">
+
+    <h2>My Candidate Profile</h2>
+    <p>Enter your professional details below.</p>
+
+    <form id="profileForm">
+
+        <label>Full Name</label>
+        <input type="text" id="fullName" placeholder="Enter full name" required>
+
+        <label>Email</label>
+        <input type="email" id="email" placeholder="Enter email" required>
+
+        <label>Phone Number</label>
+        <input type="tel" id="phone" placeholder="Enter phone number">
+
+        <label>Skills</label>
+        <textarea id="skills" placeholder="Example: Java, SQL, Spring Boot"></textarea>
+
+        <label>Education</label>
+        <textarea id="education" placeholder="Enter your education details"></textarea>
+
+        <label>Resume (PDF)</label>
+        <input type="file" id="resume" accept=".pdf,application/pdf">
+
+        <button type="submit">Save Profile</button>
+
+    </form>
+
+    <button type="button" onclick="downloadResume()">
+        Download My Resume
+    </button>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+
+let loggedInUser = null;
+let existingResumeFileName = "";
+
+async function loadProfile() {
+    try {
+        // Get currently logged-in user
+        const sessionResponse = await fetch("/api/users/session");
+
+        if (!sessionResponse.ok) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        loggedInUser = await sessionResponse.json();
+
+        if (loggedInUser.role.toLowerCase() !== "candidate") {
+            window.location.href = "login.html";
+            return;
+        }
+
+        // Load this candidate's profile
+        const response = await fetch(
+            `/api/profiles/${loggedInUser.userId}`
+        );
+
+        if (!response.ok) {
+            return;
+        }
+
+        const profile = await response.json();
+
+        document.getElementById("fullName").value = profile.fullName || "";
+        document.getElementById("email").value = profile.email || "";
+        document.getElementById("phone").value = profile.phone || "";
+        document.getElementById("skills").value = profile.skills || "";
+        document.getElementById("education").value = profile.education || "";
+
+        existingResumeFileName = profile.resumeFileName || "";
+
+    } catch (error) {
+        console.log("Unable to load profile!", error);
+    }
+}
+
+loadProfile();
+
+
+document.getElementById("profileForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const message = document.getElementById("message");
+    const resumeFile = document.getElementById("resume").files[0];
+
+    try {
+
+        if (!loggedInUser) {
+            message.innerText = "Please login again!";
+            return;
+        }
+
+        let resumeFileName = existingResumeFileName;
+
+        // Upload resume only if a new file is selected
+        if (resumeFile) {
+
+            const formData = new FormData();
+            formData.append("file", resumeFile);
+
+            const uploadResponse = await fetch("/api/resumes/upload", {
+                method: "POST",
+                body: formData
+            });
+
+            if (!uploadResponse.ok) {
+                message.innerText = "Resume upload failed!";
+                return;
+            }
+
+            const uploadData = await uploadResponse.json();
+            resumeFileName = uploadData.fileName;
+        }
+
+        const profile = {
+            fullName: document.getElementById("fullName").value,
+            email: document.getElementById("email").value,
+            phone: document.getElementById("phone").value,
+            skills: document.getElementById("skills").value,
+            education: document.getElementById("education").value,
+            resumeFileName: resumeFileName
+        };
+
+        const response = await fetch(
+            `/api/profiles/${loggedInUser.userId}`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(profile)
+            }
+        );
+
+        if (response.ok) {
+            existingResumeFileName = resumeFileName;
+            message.innerText = "Profile and resume saved successfully!";
+        } else {
+            const errorText = await response.text();
+            message.innerText = "Unable to save profile! " + errorText;
+        }
+
+    } catch (error) {
+        console.log(error);
+        message.innerText = "Something went wrong!";
+    }
+});
+
+
+async function downloadResume() {
+
+    try {
+
+        if (!loggedInUser) {
+            alert("Please login again!");
+            return;
+        }
+
+        if (!existingResumeFileName) {
+            alert("No resume uploaded yet!");
+            return;
+        }
+
+        window.location.href =
+            "/api/resumes/download/" +
+            encodeURIComponent(existingResumeFileName);
+
+    } catch (error) {
+        alert("Something went wrong!");
+    }
+}
+
+</script>
+
+</body>
+
+</html>

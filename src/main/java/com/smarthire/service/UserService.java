@@ -5,6 +5,7 @@ import com.smarthire.entity.User;
 import com.smarthire.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import java.util.List;
 
 @Service
 public class UserService {
@@ -12,12 +13,26 @@ public class UserService {
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = new BCryptPasswordEncoder();
-    }
+   public UserService(
+        UserRepository userRepository,
+        BCryptPasswordEncoder passwordEncoder) {
+
+    this.userRepository = userRepository;
+    this.passwordEncoder = passwordEncoder;
+}
 
     public User registerUser(User user) {
+
+        if (user.getRole() == null ||
+    (!user.getRole().equalsIgnoreCase("candidate") &&
+     !user.getRole().equalsIgnoreCase("recruiter"))) {
+
+    throw new RuntimeException(
+        "Invalid role! Only Candidate or Recruiter allowed."
+    );
+}
+
+user.setRole(user.getRole().toLowerCase());
 
         if (userRepository.existsByEmail(user.getEmail())) {
             throw new RuntimeException("Email already registered!");
@@ -42,5 +57,13 @@ public class UserService {
     }
 
     return user;
+}
+
+public long getTotalUsers() {
+    return userRepository.count();
+}
+
+public List<User> getAllUsers() {
+    return userRepository.findAll();
 }
 }

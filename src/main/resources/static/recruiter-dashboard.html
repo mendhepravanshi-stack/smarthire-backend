@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Dashboard - SmartHire</title>
+
+   <style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f1f5f9;
+    color: #334155;
+}
+
+nav {
+    background: #1e3a8a;
+    color: white;
+    padding: 18px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
+nav h2 {
+    margin: 0;
+    font-size: 25px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+nav a:hover {
+    color: #bfdbfe;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 40px 25px;
+}
+
+.welcome {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.welcome h1 {
+    color: #1d4ed8;
+    margin-top: 0;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.10);
+}
+
+.card h3 {
+    color: #1d4ed8;
+    margin-top: 0;
+}
+
+.card p {
+    line-height: 1.6;
+    color: #64748b;
+}
+
+button {
+    background: #1d4ed8;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 8px;
+    transition: background 0.2s;
+}
+
+button:hover {
+    background: #1e40af;
+}
+
+@media (max-width: 600px) {
+    nav {
+        padding: 16px 20px;
+    }
+
+    .container {
+        padding: 25px 15px;
+    }
+}
+</style>
+</head>
+</head>
+
+<body>
+
+    <nav>
+        <h2>SmartHire</h2>
+        <a href="#" onclick="logoutUser()">Logout</a>
+    </nav>
+
+    <div class="container">
+
+        <div class="welcome">
+            <h1 id="welcomeMessage">Welcome, Recruiter!</h1>
+            <p>Manage your job postings and candidates.</p>
+        </div>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Post a Job</h3>
+                <p>Create new job opportunities.</p>
+                <button onclick="window.location.href='post-job.html'">
+                  Post Job
+                </button>
+            </div>
+
+            
+
+
+            <div class="card">
+                <h3>My Jobs</h3>
+                <p>View your posted jobs.</p>
+                <button onclick="window.location.href='my-jobs.html'">
+                  View Jobs
+                </button>
+            </div>
+
+            <div class="card">
+                <h3>Applicants</h3>
+                <p>Review candidate applications.</p>
+                <button onclick="window.location.href='applicants.html'">
+                   View Applicants
+                </button>
+            </div>
+
+            
+
+            
+
+        </div>
+
+    </div>
+
+<script>
+    async function checkRecruiterSession() {
+    try {
+        const response = await fetch("/api/users/session");
+
+        if (!response.ok) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const user = await response.json();
+
+        if (user.role.toLowerCase() !== "recruiter") {
+    window.location.href = "login.html";
+    return;
+}
+
+document.getElementById("welcomeMessage").textContent =
+    "Welcome, " + user.name + "!";
+
+    } catch (error) {
+        window.location.href = "login.html";
+    }
+}
+
+checkRecruiterSession();
+
+async function logoutUser() {
+    await fetch("/api/users/logout", {
+        method: "POST"
+    });
+
+    window.location.href = "login.html";
+}
+async function postJob() {
+
+    const job = {
+        title: document.getElementById("title").value,
+        company: document.getElementById("company").value,
+        location: document.getElementById("location").value,
+        jobType: document.getElementById("jobType").value,
+        description: document.getElementById("description").value,
+        requiredSkills: document.getElementById("requiredSkills").value,
+        salary: Number(document.getElementById("salary").value)
+    };
+
+    try {
+        const response = await fetch("/api/jobs", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(job)
+        });
+
+        if (response.ok) {
+            document.getElementById("message").innerText =
+                "Job posted successfully!";
+
+        } else {
+            document.getElementById("message").innerText =
+                "Unable to post job!";
+        }
+
+    } catch (error) {
+        document.getElementById("message").innerText =
+            "Something went wrong!";
+    }
+}
+async function loadMyJobs() {
+
+    try {
+        const response = await fetch("/api/jobs");
+        const jobs = await response.json();
+
+        const result = document.getElementById("myJobs");
+        result.innerHTML = "";
+
+        if (jobs.length === 0) {
+            result.innerHTML = "<p>No jobs posted yet!</p>";
+            return;
+        }
+
+        jobs.forEach(job => {
+            result.innerHTML += `
+                <div class="card">
+                    <h3>${job.title}</h3>
+                    <p>Company: ${job.company}</p>
+                    <p>Location: ${job.location}</p>
+                    <p>Job Type: ${job.jobType}</p>
+                    <p>Skills: ${job.requiredSkills}</p>
+                    <p>Salary: ${job.salary}</p>
+                </div>
+            `;
+        });
+
+    } catch (error) {
+        alert("Unable to load jobs!");
+    }
+}
+async function loadApplicants() {
+
+    const jobId = 1;
+
+    try {
+        const response = await fetch(`/api/applications/job/${jobId}`);
+        const applications = await response.json();
+
+        const result = document.getElementById("applicants");
+        result.innerHTML = "";
+
+        if (applications.length === 0) {
+            result.innerHTML = "<p>No applicants found!</p>";
+            return;
+        }
+
+        applications.forEach(app => {
+            result.innerHTML += `
+                <div class="card">
+                    <h3>Candidate ID: ${app.userId}</h3>
+                    <p>Job ID: ${app.jobId}</p>
+                    <p>Status: ${app.status}</p>
+                    <p>Applied At: ${app.appliedAt}</p>
+                </div>
+            `;
+        });
+
+    } catch (error) {
+        alert("Unable to load applicants!");
+    }
+}
+</script>
+
+
+
+</body>
+</html>

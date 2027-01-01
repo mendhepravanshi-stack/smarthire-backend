@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Profile - SmartHire</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        nav {
+            background: #14213d;
+            color: white;
+            padding: 15px 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            color: #14213d;
+        }
+
+        .detail {
+            margin: 18px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        button {
+            background: #14213d;
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2 style="color:white;">SmartHire</h2>
+</nav>
+
+<div class="container">
+    <h2>My Profile</h2>
+
+    <div class="detail">
+        <b>Full Name:</b>
+        <span id="fullName">Loading...</span>
+    </div>
+
+    <div class="detail">
+        <b>Email:</b>
+        <span id="email"></span>
+    </div>
+
+    <div class="detail">
+        <b>Phone:</b>
+        <span id="phone"></span>
+    </div>
+
+    <div class="detail">
+        <b>Skills:</b>
+        <span id="skills"></span>
+    </div>
+
+    <div class="detail">
+        <b>Education:</b>
+        <span id="education"></span>
+    </div>
+
+    <button onclick="window.location.href='candidate-profile.html'">
+        Edit Profile
+    </button>
+
+    <button onclick="window.location.href='candidate-dashboard.html'">
+        Back to Dashboard
+    </button>
+</div>
+
+<script>
+async function loadProfile() {
+    try {
+        // Get logged-in user
+        const sessionResponse = await fetch("/api/users/session");
+
+        if (!sessionResponse.ok) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const user = await sessionResponse.json();
+
+        if (user.role.toLowerCase() !== "candidate") {
+            window.location.href = "login.html";
+            return;
+        }
+
+        // Load actual candidate profile
+        const response = await fetch(
+            `/api/profiles/${user.userId}`
+        );
+
+        if (!response.ok) {
+            document.getElementById("fullName").innerText =
+                "Profile not found!";
+            return;
+        }
+
+        const profile = await response.json();
+
+        document.getElementById("fullName").innerText =
+            profile.fullName || "Not available";
+
+        document.getElementById("email").innerText =
+            profile.email || "Not available";
+
+        document.getElementById("phone").innerText =
+            profile.phone || "Not available";
+
+        document.getElementById("skills").innerText =
+            profile.skills || "Not available";
+
+        document.getElementById("education").innerText =
+            profile.education || "Not available";
+
+    } catch (error) {
+        console.log(error);
+        document.getElementById("fullName").innerText =
+            "Unable to load profile!";
+    }
+}
+
+loadProfile();
+</script>
+
+</body>
+</html>

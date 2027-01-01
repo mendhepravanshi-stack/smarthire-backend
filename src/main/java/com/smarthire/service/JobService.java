@@ -27,4 +27,8 @@ public class JobService {
     public Job saveJob(Job job) {
         return jobRepository.save(job);
     }
+
+    public long getTotalJobs() {
+    return jobRepository.count();
+}
 }

@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - SmartHire</title>
+
+    <style>
+        
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f1f5f9;
+    color: #334155;
+}
+
+nav {
+    background: #14213d;
+    color: white;
+    padding: 18px 40px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+}
+
+nav h2 {
+    margin: 0;
+    font-size: 25px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 40px 25px;
+}
+
+.container > h2 {
+    color: #1e3a8a;
+    font-size: 28px;
+}
+
+.container > p {
+    color: #64748b;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+    margin-top: 30px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+}
+
+.card h3 {
+    color: #1d4ed8;
+    margin-top: 0;
+}
+
+.card p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+button {
+    background: #1d4ed8;
+    color: white;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1e40af;
+}
+
+#usersSection,
+#jobsSection {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    overflow-x: auto;
+}
+
+#usersSection h2,
+#jobsSection h2 {
+    color: #1e3a8a;
+}
+
+table {
+    border-collapse: collapse;
+    min-width: 600px;
+    margin-top: 15px;
+}
+
+th {
+    background: #1e3a8a;
+    color: white;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #e2e8f0;
+}
+
+@media (max-width: 600px) {
+    nav {
+        padding: 16px 20px;
+    }
+
+    .container {
+        padding: 25px 15px;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>SmartHire - Admin Panel</h2>
+</nav>
+
+<div class="container">
+
+    <h2 id="welcomeMessage">Welcome Admin!</h2>
+    <p>Manage users and jobs from your dashboard.</p>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Users</h3>
+            <p id="userCount">Loading...</p>
+            <button onclick="viewUsers()">View Users</button>
+        </div>
+
+        <div class="card">
+            <h3>Total Jobs</h3>
+            <p id="jobCount">Loading...</p>
+            <button onclick="viewJobs()">View Jobs</button>
+        </div>
+
+        <div class="card">
+            <h3>Logout</h3>
+            <p>Exit from admin dashboard.</p>
+            <button onclick="logout()">Logout</button>
+        </div>
+
+    </div>
+
+</div>
+
+<div id="usersSection" style="display: none; margin-top: 30px;">
+    <h2>Registered Users</h2>
+
+    <table border="1" cellpadding="10" cellspacing="0" width="100%">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Role</th>
+            </tr>
+        </thead>
+        <tbody id="usersTableBody"></tbody>
+    </table>
+</div>
+
+<div id="jobsSection" style="display: none; margin-top: 30px;">
+    <h2>Posted Jobs</h2>
+
+    <table border="1" cellpadding="10" cellspacing="0" width="100%">
+        <thead>
+            <tr>
+                <th>Job ID</th>
+                <th>Job Title</th>
+                <th>Company</th>
+                <th>Location</th>
+                <th>Job Type</th>
+            </tr>
+        </thead>
+        <tbody id="jobsTableBody"></tbody>
+    </table>
+</div>
+
+<script>
+
+    async function checkAdminSession() {
+    try {
+        const response = await fetch("/api/users/session");
+
+        if (!response.ok) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const user = await response.json();
+
+        if (user.role.toLowerCase() !== "admin") {
+    window.location.href = "login.html";
+    return;
+}
+
+document.getElementById("welcomeMessage").textContent =
+    "Welcome, " + user.name + "!";
+
+    } catch (error) {
+        window.location.href = "login.html";
+    }
+}
+
+checkAdminSession();
+
+async function loadDashboardCounts() {
+    try {
+        const userResponse = await fetch("/api/users/count");
+        const jobResponse = await fetch("/api/jobs/count");
+
+        const totalUsers = await userResponse.json();
+        const totalJobs = await jobResponse.json();
+
+        document.getElementById("userCount").innerText =
+            "Total Registered Users: " + totalUsers;
+
+        document.getElementById("jobCount").innerText =
+            "Total Posted Jobs: " + totalJobs;
+
+    } catch (error) {
+        document.getElementById("userCount").innerText =
+            "Unable to load";
+
+        document.getElementById("jobCount").innerText =
+            "Unable to load";
+    }
+}
+
+loadDashboardCounts();
+async function viewUsers() {
+    const section = document.getElementById("usersSection");
+    const tableBody = document.getElementById("usersTableBody");
+
+    section.style.display = "block";
+    tableBody.innerHTML = "<tr><td colspan='4'>Loading users...</td></tr>";
+
+    try {
+        const response = await fetch("/api/users");
+
+        if (!response.ok) {
+            throw new Error("Unable to load users");
+        }
+
+        const users = await response.json();
+        tableBody.innerHTML = "";
+
+        users.forEach(user => {
+            tableBody.innerHTML += `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.fullName}</td>
+                    <td>${user.email}</td>
+                    <td>${user.role}</td>
+                </tr>
+            `;
+        });
+
+        if (users.length === 0) {
+            tableBody.innerHTML =
+                "<tr><td colspan='4'>No users found!</td></tr>";
+        }
+
+    } catch (error) {
+        tableBody.innerHTML =
+            "<tr><td colspan='4'>Unable to load users!</td></tr>";
+    }
+}
+
+async function viewJobs() {
+    const section = document.getElementById("jobsSection");
+    const tableBody = document.getElementById("jobsTableBody");
+
+    section.style.display = "block";
+    tableBody.innerHTML = "<tr><td colspan='5'>Loading jobs...</td></tr>";
+
+    try {
+        const response = await fetch("/api/jobs");
+
+        if (!response.ok) {
+            throw new Error("Unable to load jobs");
+        }
+
+        const jobs = await response.json();
+        tableBody.innerHTML = "";
+
+        jobs.forEach(job => {
+            tableBody.innerHTML += `
+                <tr>
+                    <td>${job.id}</td>
+                    <td>${job.title}</td>
+                    <td>${job.company}</td>
+                    <td>${job.location}</td>
+                    <td>${job.jobType}</td>
+                </tr>
+            `;
+        });
+
+        if (jobs.length === 0) {
+            tableBody.innerHTML =
+                "<tr><td colspan='5'>No jobs found!</td></tr>";
+        }
+
+    } catch (error) {
+        tableBody.innerHTML =
+            "<tr><td colspan='5'>Unable to load jobs!</td></tr>";
+    }
+}
+
+async function logout() {
+    try {
+        await fetch("/api/users/logout", {
+            method: "POST"
+        });
+
+        window.location.href = "login.html";
+
+    } catch (error) {
+        alert("Unable to logout!");
+    }
+}
+</script>
+
+</body>
+</html>

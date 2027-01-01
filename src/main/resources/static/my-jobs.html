@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Jobs - SmartHire</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+        }
+
+        nav {
+            background: #1e3a8a;
+            color: white;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav h2 {
+            margin: 0;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .container {
+            padding: 40px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: #1d4ed8;
+        }
+
+        button {
+            background: #1d4ed8;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2 style="color: white;">SmartHire</h2>
+    <a href="recruiter-dashboard.html">Back to Dashboard</a>
+</nav>
+
+<div class="container">
+
+    <h2>My Posted Jobs</h2>
+    <p>Here you can view all posted jobs.</p>
+
+    <div id="jobList"></div>
+
+</div>
+
+<script>
+async function loadJobs() {
+
+    try {
+        const response = await fetch("/api/jobs");
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch jobs");
+        }
+
+        const jobs = await response.json();
+
+        const result = document.getElementById("jobList");
+        result.innerHTML = "";
+
+        if (jobs.length === 0) {
+            result.innerHTML = "<p>No jobs posted yet!</p>";
+            return;
+        }
+
+        jobs.forEach(job => {
+
+            result.innerHTML += `
+                <div class="card">
+                    <h3>${job.title}</h3>
+                    <p><b>Company:</b> ${job.company}</p>
+                    <p><b>Location:</b> ${job.location}</p>
+                    <p><b>Job Type:</b> ${job.jobType}</p>
+                    <p><b>Description:</b> ${job.description}</p>
+                    <p><b>Required Skills:</b> ${job.requiredSkills}</p>
+                    <p><b>Salary:</b> ${job.salary ?? "Not specified"}</p>
+                </div>
+            `;
+        });
+
+    } catch (error) {
+        document.getElementById("jobList").innerHTML =
+            "<p>Unable to load jobs!</p>";
+    }
+}
+
+loadJobs();
+</script>
+
+</body>
+</html>

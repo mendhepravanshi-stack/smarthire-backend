@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applicants - SmartHire</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+        }
+
+        nav {
+            background: #1e3a8a;
+            color: white;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav h2 {
+            margin: 0;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .container {
+            padding: 40px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: #1d4ed8;
+        }
+
+        .status {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        button {
+            background: #1d4ed8;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2 style="color: white;">SmartHire</h2>
+    <a href="recruiter-dashboard.html">Back to Dashboard</a>
+</nav>
+
+<div class="container">
+
+    <h2>Job Applicants</h2>
+    <p>View candidates who applied for your jobs.</p>
+
+    <label for="jobId">Enter Job ID:</label>
+    <input type="number" id="jobId" value="1" min="1">
+
+    <button onclick="loadApplicants()">View Applicants</button>
+
+    <div id="applicantList"></div>
+
+</div>
+
+<script>
+async function loadApplicants() {
+
+    const jobId = document.getElementById("jobId").value;
+    const result = document.getElementById("applicantList");
+
+    if (!jobId || Number(jobId) < 1) {
+        result.innerHTML = "<p>Please enter a valid Job ID.</p>";
+        return;
+    }
+
+    result.innerHTML = "<p>Loading applicants...</p>";
+
+    try {
+        const response = await fetch(`/api/applications/job/${jobId}`);
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch applicants");
+        }
+
+        const applications = await response.json();
+
+        result.innerHTML = "";
+
+        if (applications.length === 0) {
+            result.innerHTML = "<p>No applicants found for this job!</p>";
+            return;
+        }
+
+        applications.forEach(app => {
+
+            result.innerHTML += `
+                <div class="card">
+                    <h3>Candidate ID: ${app.userId}</h3>
+                    <p><b>Job ID:</b> ${app.jobId}</p>
+                   <p><b>Status:</b> ${app.status}</p>
+
+                      <select id="status-${app.id}">
+                      <option value="Pending">Pending</option>
+                      <option value="Selected">Selected</option>
+                      <option value="Rejected">Rejected</option>
+                      </select>
+
+                      <button onclick="updateStatus(${app.id})">
+                        Update Status
+                      </button>
+
+                      <p><b>Applied At:</b> ${app.appliedAt}</p>
+                </div>
+            `;
+        });
+
+    } catch (error) {
+        result.innerHTML = "<p>Unable to load applicants!</p>";
+    }
+}
+
+async function updateStatus(applicationId) {
+
+    const status = document.getElementById(
+        "status-" + applicationId
+    ).value;
+
+    try {
+        const response = await fetch(
+            `/api/applications/${applicationId}/status?status=${status}`,
+            {
+                method: "PUT"
+            }
+        );
+
+        if (response.ok) {
+            alert("Application status updated successfully!");
+            loadApplicants();
+        } else {
+            alert("Unable to update status!");
+        }
+
+    } catch (error) {
+        alert("Something went wrong!");
+    }
+}
+</script>
+
+</body>
+</html>

@@ -6,77 +6,160 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Candidate Dashboard - SmartHire</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
+   <style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
 
-        body {
-            margin: 0;
-            background: #f1f5f9;
-        }
+body {
+    margin: 0;
+    background: #f1f5f9;
+    color: #334155;
+}
 
-        nav {
-            background: #1e3a8a;
-            color: white;
-            padding: 18px 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+nav {
+    background: #1e3a8a;
+    color: white;
+    padding: 18px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
 
-        nav h2 {
-            margin: 0;
-        }
+nav h2 {
+    margin: 0;
+    font-size: 25px;
+}
 
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-        }
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 22px;
+    font-size: 15px;
+}
 
-        .container {
-            padding: 40px;
-        }
+nav a:hover {
+    color: #bfdbfe;
+}
 
-        .welcome {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            margin-bottom: 30px;
-        }
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 40px 25px;
+}
 
-        .welcome h1 {
-            color: #1d4ed8;
-        }
+.welcome {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
 
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-        }
+.welcome h1 {
+    color: #1d4ed8;
+    margin-top: 0;
+}
 
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-        }
+.welcome h2 {
+    color: #1e3a8a;
+}
 
-        .card h3 {
-            color: #1d4ed8;
-        }
+#jobSearch {
+    padding: 12px;
+    width: 70%;
+    max-width: 600px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+    outline: none;
+}
 
-        button {
-            background: #1d4ed8;
-            color: white;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-    </style>
+#jobSearch:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 22px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.10);
+}
+
+.card h3 {
+    color: #1d4ed8;
+    margin-top: 0;
+}
+
+.card p {
+    line-height: 1.6;
+    color: #64748b;
+}
+
+button {
+    background: #1d4ed8;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 8px;
+    transition: background 0.2s;
+}
+
+button:hover {
+    background: #1e40af;
+}
+
+#jobResults,
+#applicationResults {
+    margin-top: 25px;
+}
+
+#applicationResults .card {
+    margin-bottom: 15px;
+}
+
+@media (max-width: 600px) {
+    nav {
+        padding: 16px 20px;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav a {
+        margin: 0 8px;
+    }
+
+    .container {
+        padding: 25px 15px;
+    }
+
+    #jobSearch {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+}
+
+</style>
+
 </head>
 
 <body>
@@ -86,14 +169,14 @@
 
         <div>
             <a href="candidate-dashboard.html">Dashboard</a>
-            <a href="login.html">Logout</a>
+            <a href="#" onclick="logoutUser()">Logout</a>
         </div>
     </nav>
 
     <div class="container">
 
         <div class="welcome">
-            <h1>Welcome, Candidate!</h1>
+            <h1 id="welcomeMessage">Welcome, Candidate!</h1>
             <p>Find your dream job with SmartHire.</p>
         </div>
 
@@ -117,13 +200,15 @@
             <div class="card">
                 <h3>Browse Jobs</h3>
                 <p>Explore available job opportunities.</p>
-                <button>View Jobs</button>
+                <button onclick="window.location.href='browse-jobs.html'">
+                   View Jobs
+                </button>
             </div>
 
             <div class="card">
                 <h3>My Applications</h3>
                 <p>Track your job applications.</p>
-                <button>View Applications</button>
+                <button onclick="viewApplications()">View Applications</button>
             </div>
 
             
@@ -131,8 +216,16 @@
             <div class="card">
                 <h3>My Profile</h3>
                 <p>Manage your personal information.</p>
-                <button>Edit Profile</button>
+                <button onclick="window.location.href='candidate-profile.html'">
+                  Edit Profile
+                </button>
+
+                <button onclick="window.location.href='view-profile.html'">
+                   View Profile
+                </button>
             </div>
+
+            <div id="applicationResults"></div>
 
         </div>
 
@@ -140,57 +233,38 @@
 
 
 <script>
-async function searchJobs() {
 
-    const title = document.getElementById("jobSearch").value;
-
-    if (title.trim() === "") {
-        alert("Please enter a job title!");
-        return;
-    }
-
+async function checkCandidateSession() {
     try {
-        const response = await fetch(
-            "/api/jobs/search?title=" + encodeURIComponent(title)
-        );
+        const response = await fetch("/api/users/session");
 
-        const jobs = await response.json();
-
-        const result = document.getElementById("jobResults");
-
-        result.innerHTML = "";
-
-        if (jobs.length === 0) {
-            result.innerHTML = "<p>No jobs found!</p>";
+        if (!response.ok) {
+            window.location.href = "login.html";
             return;
         }
 
-        jobs.forEach(job => {
-            result.innerHTML += `
-                <div class="card">
-                    <h3>${job.title}</h3>
-                    <p>Company: ${job.company}</p>
-                    <p>Location: ${job.location}</p>
-                    <p>Job Type: ${job.jobType}</p>
-                    <p>Skills: ${job.requiredSkills}</p>
-                    <p>Salary: ${job.salary ?? "Not specified"}</p>
+        const user = await response.json();
 
-                    <button onclick="applyForJob(${job.id})">Apply Now</button>
-                </div>
-            `;
-        });
+        if (user.role.toLowerCase() !== "candidate") {
+            window.location.href = "login.html";
+            return;
+        }
+
+        document.getElementById("welcomeMessage").textContent =
+            "Welcome, " + user.name + "!";
 
     } catch (error) {
-        alert("Unable to search jobs!");
+        window.location.href = "login.html";
     }
 }
+
+checkCandidateSession();
+
+
 async function applyForJob(jobId) {
-
-    const userId = 1;
-
     try {
         const response = await fetch(
-            `/api/applications/apply?userId=${userId}&jobId=${jobId}`,
+            `/api/applications/apply?jobId=${jobId}`,
             {
                 method: "POST"
             }
@@ -199,11 +273,87 @@ async function applyForJob(jobId) {
         if (response.ok) {
             alert("Job application submitted successfully!");
         } else {
-            alert("Unable to apply for this job!");
+            const errorMessage = await response.text();
+            alert(errorMessage);
         }
 
     } catch (error) {
         alert("Something went wrong!");
+    }
+}
+
+
+async function viewApplications() {
+
+    try {
+        // Get logged-in candidate
+        const sessionResponse = await fetch("/api/users/session");
+
+        if (!sessionResponse.ok) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const user = await sessionResponse.json();
+
+       
+
+        if (user.role.toLowerCase() !== "candidate") {
+            window.location.href = "login.html";
+            return;
+        }
+
+        // Fetch applications of logged-in candidate
+        const response = await fetch(
+            `/api/applications/user/${user.userId}`
+        );
+
+        const result = document.getElementById("applicationResults");
+
+        if (!response.ok) {
+            result.innerHTML = "<p>Unable to load applications!</p>";
+            return;
+        }
+
+        const applications = await response.json();
+
+        result.innerHTML = "<h2>My Applications</h2>";
+
+        if (applications.length === 0) {
+            result.innerHTML += "<p>No applications found!</p>";
+            return;
+        }
+
+        
+applications.forEach(app => {
+    result.innerHTML += `
+        <div class="card">
+            <h3>${app.jobTitle}</h3>
+            <p><strong>Company:</strong> ${app.company}</p>
+            <p><strong>Location:</strong> ${app.location}</p>
+            <p><strong>Status:</strong> ${app.status}</p>
+            <p><strong>Applied At:</strong> ${app.appliedAt}</p>
+        </div>
+    `;
+});
+
+
+    } catch (error) {
+        console.log(error);
+        alert("Unable to load applications!");
+    }
+}
+
+async function logoutUser() {
+    try {
+        await fetch("/api/users/logout", {
+            method: "POST"
+        });
+
+        window.location.href = "login.html";
+
+    } catch (error) {
+        alert("Logout failed!");
     }
 }
 </script>

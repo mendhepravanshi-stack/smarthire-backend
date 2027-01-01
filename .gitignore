@@ -32,3 +32,15 @@ build/
 ### VS Code ###
 .vscode/
 application.properties
+
+# Uploaded candidate resumes
+/uploads/
+/src/main/resources/uploads/
+
+# Build files
+/target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
